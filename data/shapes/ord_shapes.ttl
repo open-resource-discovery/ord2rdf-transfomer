@@ -874,8 +874,8 @@ ord:DefinesPropertyShape
     a sh:PropertyShape ;
     sh:path ord:defines ;
     sh:name "Defines"@en ;
-    sh:description "Links an ORD document to an ORD entity it defines. Each value must be an IRI of an ord:ORDEntity instance."@en ;
-    sh:class ord:ORDEntity ;
+    sh:description "Links an ORD document to an ORD concept it defines. Each value must be an IRI of an ord:Concept instance (covers all ORD resources, taxonomy entities, and supporting concepts)."@en ;
+    sh:class ord:Concept ;
     sh:nodeKind sh:IRI ;
     sh:severity sh:Violation .
 
