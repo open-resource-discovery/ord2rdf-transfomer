@@ -9,7 +9,7 @@ from typing import Any, cast
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, SKOS
 
-from rdfantic import RdfanticBaseModel, ShaclMaterializationContext
+from rdfantic import ShaclMaterializationContext
 
 from .exceptions import ORDParseError
 from .models import (
@@ -30,6 +30,7 @@ from .models import (
     Tombstone,
     Vendor,
 )
+from .models.base import ORDBaseModel
 from .namespaces import (
     ORD,
     ORD_INSTANCE,
@@ -51,7 +52,7 @@ _RESOURCE_DEFINITION_HOSTS: tuple[str, ...] = (
 
 # Mapping: ORD JSON top-level array key → RDFantic model class
 # All keys follow the ORD spec document structure.
-_ARRAY_KEY_TO_MODEL: dict[str, type[RdfanticBaseModel]] = {
+_ARRAY_KEY_TO_MODEL: dict[str, type[ORDBaseModel]] = {
     # Taxonomy
     "packages": Package,
     "consumptionBundles": ConsumptionBundle,
