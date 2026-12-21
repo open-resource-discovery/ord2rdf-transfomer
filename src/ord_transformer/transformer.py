@@ -149,6 +149,7 @@ class ORDTransformer:
             parent=None,
             predicates=set(),
         )
+        doc_uri = doc_model.rdf_term
 
         self._resolve_definition_urls(ord_doc, self._extract_base_url(ord_doc))
 
@@ -168,6 +169,11 @@ class ORDTransformer:
                     parent=None,
                     predicates=set(),
                 )
+
+                # Link the document to each entity it defines (and vice versa)
+                entity_uri = instance.rdf_term
+                g.add((doc_uri, ORD.defines, entity_uri))
+                g.add((entity_uri, ORD.definedIn, doc_uri))
 
         # ── Emit stub skos:Concept triples for vendor-extension values ─────────
         self._mint_extension_concepts(g, ord_doc)

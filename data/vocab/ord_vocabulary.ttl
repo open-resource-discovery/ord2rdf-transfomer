@@ -916,6 +916,22 @@ ord:describedSystemVersion
     rdfs:range ord:SystemVersion ;
     rdfs:isDefinedBy ord: .
 
+ord:defines
+    a rdf:Property ;
+    rdfs:label "Defines"@en ;
+    rdfs:comment "Links an ORD document to an ORD entity (resource, taxonomy entity, or system-context entity) it defines. Inverse of ord:definedIn."@en ;
+    rdfs:domain ord:Document ;
+    rdfs:range ord:ORDEntity ;
+    rdfs:isDefinedBy ord: .
+
+ord:definedIn
+    a rdf:Property ;
+    rdfs:label "Defined In"@en ;
+    rdfs:comment "Links an ORD entity (resource, taxonomy entity, or system-context entity) to the ORD document that defines it. Inverse of ord:defines."@en ;
+    rdfs:domain ord:ORDEntity ;
+    rdfs:range ord:Document ;
+    rdfs:isDefinedBy ord: .
+
 ord:licenseType
     a rdf:Property ;
     rdfs:label "License Type"@en ;
