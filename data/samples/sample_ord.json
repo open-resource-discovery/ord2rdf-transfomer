@@ -70,6 +70,9 @@
           "mediaType": "application/json",
           "url": "https://api.acme-demo.org/catalogue/v1/openapi.json"
         }
+      ],
+      "exposedEntityTypes": [
+        { "ordId": "acme.demo:entityType:CatalogueItem:v1" }
       ]
     },
     {
@@ -96,6 +99,10 @@
           "mediaType": "application/json",
           "url": "https://api.acme-demo.org/orders/v1/openapi.json"
         }
+      ],
+      "exposedEntityTypes": [
+        { "ordId": "acme.demo:entityType:Order:v1" },
+        { "ordId": "acme.demo:entityType:CatalogueItem:v1" }
       ]
     },
     {
@@ -137,6 +144,9 @@
           "mediaType": "application/json",
           "url": "https://api.acme-demo.org/events/catalogue/v1/asyncapi.json"
         }
+      ],
+      "exposedEntityTypes": [
+        { "ordId": "acme.demo:entityType:CatalogueItem:v1" }
       ]
     },
     {

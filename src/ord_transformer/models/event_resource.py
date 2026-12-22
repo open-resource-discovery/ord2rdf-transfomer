@@ -23,6 +23,7 @@ from .supporting import (
     ApiEventResourceLink,
     ChangelogEntry,
     ConsumptionBundleReference,
+    ExposedEntityType,
     Link,
     RelatedApiResource,
     RelatedEntityType,
@@ -183,6 +184,19 @@ class EventResource(ORDBaseModel):
         list[RelatedEntityType] | None,
         RdfanticFieldInfoMetaModel(predicates={ORD.relatedEntityType}),
         Field(alias="relatedEntityTypes", default=None),
+    ]
+    exposed_entity_types: Annotated[
+        list[ExposedEntityType] | None,
+        RdfanticFieldInfoMetaModel(predicates={ORD.exposedEntityType}),
+        Field(
+            alias="exposedEntityTypes",
+            default=None,
+            description=(
+                "Entity types exposed by this event resource "
+                "(introduced in ORD spec v1.11.0). "
+                "Supersedes entityTypeMappings."
+            ),
+        ),
     ]
     extensible: Annotated[
         bool | None,

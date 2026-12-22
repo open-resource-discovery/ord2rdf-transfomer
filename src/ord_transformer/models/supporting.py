@@ -604,9 +604,7 @@ class ExposedEntityType(ORDBaseModel):
     class Meta(RdfanticModelMetadata):
         name = "ExposedEntityType"
         class_uris = {ORD.ExposedEntityType}
-        term_builder = lambda self: __import__(  # noqa: E731
-            "ord_transformer.namespaces", fromlist=["ord_id_to_uri"]
-        ).ord_id_to_uri(self.ord_id)
+        term_builder = lambda self: ord_id_to_uri(self.ord_id)  # noqa: E731
 
     ord_id: Annotated[
         str,
