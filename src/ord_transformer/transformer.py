@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, SKOS
 
-from rdfantic import RdfanticBaseModel, ShaclMaterializationContext
+from rdfantic import ShaclMaterializationContext
 
 from .exceptions import ORDParseError
 from .models import (
@@ -30,6 +30,7 @@ from .models import (
     Tombstone,
     Vendor,
 )
+from .models.base import ORDBaseModel
 from .namespaces import (
     ORD,
     ORD_INSTANCE,
@@ -51,7 +52,7 @@ _RESOURCE_DEFINITION_HOSTS: tuple[str, ...] = (
 
 # Mapping: ORD JSON top-level array key → RDFantic model class
 # All keys follow the ORD spec document structure.
-_ARRAY_KEY_TO_MODEL: dict[str, type[RdfanticBaseModel]] = {
+_ARRAY_KEY_TO_MODEL: dict[str, type[ORDBaseModel]] = {
     # Taxonomy
     "packages": Package,
     "consumptionBundles": ConsumptionBundle,
@@ -149,6 +150,7 @@ class ORDTransformer:
             parent=None,
             predicates=set(),
         )
+        doc_uri = cast(URIRef, doc_model.rdf_term)
 
         self._resolve_definition_urls(ord_doc, self._extract_base_url(ord_doc))
 
@@ -168,6 +170,11 @@ class ORDTransformer:
                     parent=None,
                     predicates=set(),
                 )
+
+                # Link the document to each entity it defines (and vice versa)
+                entity_uri = cast(URIRef, instance.rdf_term)
+                g.add((doc_uri, ORD.defines, entity_uri))
+                g.add((entity_uri, ORD.definedIn, doc_uri))
 
         # ── Emit stub skos:Concept triples for vendor-extension values ─────────
         self._mint_extension_concepts(g, ord_doc)

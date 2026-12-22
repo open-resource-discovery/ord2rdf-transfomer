@@ -218,3 +218,4 @@ Makefile
 # Generated output files
 output/
 data/shapes/ord_shapes_generated.ttl
+*.html

@@ -823,7 +823,8 @@ ord:ORDEntityShape
     sh:property ord:DocumentationLabelPropertyShape ;
     sh:property ord:RemovedDatePropertyShape ;
     sh:property ord:SunsetDatePropertyShape ;
-    sh:property ord:BooleanDisabledPropertyShape .
+    sh:property ord:BooleanDisabledPropertyShape ;
+    sh:property ord:DefinedInPropertyShape .
 
 ord:ORDResourceShape
     a sh:NodeShape ;
@@ -866,6 +867,29 @@ ord:ORDSystemContextShape
     sh:property ord:VersionPropertyShape .
 
 # =============================================================================
+# Document ↔ ORDEntity Aggregation Property Shapes
+# =============================================================================
+
+ord:DefinesPropertyShape
+    a sh:PropertyShape ;
+    sh:path ord:defines ;
+    sh:name "Defines"@en ;
+    sh:description "Links an ORD document to an ORD concept it defines. Each value must be an IRI of an ord:Concept instance (covers all ORD resources, taxonomy entities, and supporting concepts)."@en ;
+    sh:class ord:Concept ;
+    sh:nodeKind sh:IRI ;
+    sh:severity sh:Violation .
+
+ord:DefinedInPropertyShape
+    a sh:PropertyShape ;
+    sh:path ord:definedIn ;
+    sh:name "Defined In"@en ;
+    sh:description "Links an ORD entity back to the ORD document that defines it. At most one document per entity."@en ;
+    sh:class ord:Document ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation .
+
+# =============================================================================
 # Document Shape
 # =============================================================================
 
@@ -878,6 +902,7 @@ ord:DocumentShape
     sh:property ord:CustomPolicyLevelDeprecatedShape ;
     sh:property ord:VendorPropertyShape ;
     sh:property ord:LinkPropertyShape ;
+    sh:property ord:DefinesPropertyShape ;
     sh:property [
         sh:path ord:describedSystemInstance ;
         sh:name "Described System Instance"@en ;

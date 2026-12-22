@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pydantic import ConfigDict
+from rdflib import BNode, URIRef
 
 from rdfantic import RdfanticBaseModel
 
@@ -22,6 +23,20 @@ class ORDBaseModel(RdfanticBaseModel):
         populate_by_name=True,
         extra="ignore",
     )
+
+    @property
+    def rdf_term(self) -> URIRef | BNode:
+        """Return the RDF subject node for this model instance.
+
+        Mirrors the subject-building logic inside ``model_dump_rdf``: calls
+        ``Meta.term_builder(self)`` when defined, otherwise returns a new
+        ``BNode``.  Use this whenever you need the subject URI/blank-node
+        *without* a full RDF serialization.
+        """
+        meta = self.__class__.Meta
+        if meta.term_builder is not None:
+            return meta.term_builder(self)
+        return BNode()
 
 
 # Re-export the URI factory so models only need to import from this module

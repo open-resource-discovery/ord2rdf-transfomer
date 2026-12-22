@@ -389,3 +389,154 @@ class TestExternalReferenceStubs:
         api_uri = ord_id_to_uri("test.xref:apiResource:SomeApi:v1")
         assert (api_uri, RDF.type, ORD.ApiResource) in g
         assert (api_uri, RDF.type, ORD.ExternalReference) not in g
+
+
+# ── Exposed Entity Types ───────────────────────────────────────────────────────
+
+
+class TestExposedEntityTypes:
+    """Verify that ``exposedEntityTypes`` on ApiResource and EventResource
+    produces ``ord:exposedEntityType`` triples and correctly typed stub nodes.
+
+    Introduced in ORD spec v1.11.0; supersedes ``entityTypeMappings``.
+    Fixed in: api_resource.py, event_resource.py (exposed_entity_types field),
+    and supporting.py (ExposedEntityType.term_builder simplified).
+    """
+
+    # ── Minimal inline documents ──────────────────────────────────────────────
+
+    _DOC_API_EXPOSED = {
+        "openResourceDiscovery": "1.9",
+        "apiResources": [
+            {
+                "ordId": "test.exposed:apiResource:CatalogAPI:v1",
+                "title": "Catalog API",
+                "version": "1.0.0",
+                "releaseStatus": "active",
+                "visibility": "public",
+                "partOfPackage": "test.exposed:package:CorePkg:v1",
+                "exposedEntityTypes": [
+                    {"ordId": "test.exposed:entityType:Product:v1"},
+                    {"ordId": "test.exposed:entityType:Category:v1"},
+                ],
+            }
+        ],
+    }
+
+    _DOC_EVENT_EXPOSED = {
+        "openResourceDiscovery": "1.9",
+        "eventResources": [
+            {
+                "ordId": "test.exposed:eventResource:CatalogEvents:v1",
+                "title": "Catalog Events",
+                "version": "1.0.0",
+                "releaseStatus": "active",
+                "visibility": "public",
+                "partOfPackage": "test.exposed:package:CorePkg:v1",
+                "exposedEntityTypes": [
+                    {"ordId": "test.exposed:entityType:Product:v1"},
+                ],
+            }
+        ],
+    }
+
+    _DOC_NO_EXPOSED = {
+        "openResourceDiscovery": "1.9",
+        "apiResources": [
+            {
+                "ordId": "test.exposed:apiResource:MinimalAPI:v1",
+                "title": "Minimal API",
+                "version": "1.0.0",
+                "releaseStatus": "active",
+                "visibility": "public",
+                "partOfPackage": "test.exposed:package:CorePkg:v1",
+            }
+        ],
+    }
+
+    def _transform(self, doc: dict) -> Graph:
+        return ORDTransformer().transform(doc)
+
+    # ── ApiResource ───────────────────────────────────────────────────────────
+
+    def test_api_exposed_entity_type_triple_emitted(self):
+        """ApiResource with exposedEntityTypes must emit ord:exposedEntityType
+        triples for each listed entity type ORD ID."""
+        g = self._transform(self._DOC_API_EXPOSED)
+        api_uri = ord_id_to_uri("test.exposed:apiResource:CatalogAPI:v1")
+        et_product = ord_id_to_uri("test.exposed:entityType:Product:v1")
+        et_category = ord_id_to_uri("test.exposed:entityType:Category:v1")
+        assert (api_uri, ORD.exposedEntityType, et_product) in g
+        assert (api_uri, ORD.exposedEntityType, et_category) in g
+
+    def test_api_exposed_entity_type_node_typed(self):
+        """Each target node must carry ``rdf:type ord:ExposedEntityType``."""
+        g = self._transform(self._DOC_API_EXPOSED)
+        et_product = ord_id_to_uri("test.exposed:entityType:Product:v1")
+        assert (et_product, RDF.type, ORD.ExposedEntityType) in g
+
+    def test_api_exposed_entity_type_ord_id_set(self):
+        """Each exposed entity type node must carry its ``ord:ordId`` literal."""
+        g = self._transform(self._DOC_API_EXPOSED)
+        et_product = ord_id_to_uri("test.exposed:entityType:Product:v1")
+        ord_ids = list(g.objects(et_product, ORD.ordId))
+        assert len(ord_ids) == 1
+        assert str(ord_ids[0]) == "test.exposed:entityType:Product:v1"
+
+    def test_api_exposed_entity_type_count(self):
+        """The number of ord:exposedEntityType triples must equal the
+        number of items in the exposedEntityTypes array."""
+        g = self._transform(self._DOC_API_EXPOSED)
+        api_uri = ord_id_to_uri("test.exposed:apiResource:CatalogAPI:v1")
+        exposed = list(g.objects(api_uri, ORD.exposedEntityType))
+        assert len(exposed) == 2
+
+    # ── EventResource ─────────────────────────────────────────────────────────
+
+    def test_event_exposed_entity_type_triple_emitted(self):
+        """EventResource with exposedEntityTypes must also emit
+        ord:exposedEntityType triples."""
+        g = self._transform(self._DOC_EVENT_EXPOSED)
+        evt_uri = ord_id_to_uri("test.exposed:eventResource:CatalogEvents:v1")
+        et_product = ord_id_to_uri("test.exposed:entityType:Product:v1")
+        assert (evt_uri, ORD.exposedEntityType, et_product) in g
+
+    def test_event_exposed_entity_type_node_typed(self):
+        """The target node emitted for EventResource must also be typed
+        as ``ord:ExposedEntityType``."""
+        g = self._transform(self._DOC_EVENT_EXPOSED)
+        et_product = ord_id_to_uri("test.exposed:entityType:Product:v1")
+        assert (et_product, RDF.type, ORD.ExposedEntityType) in g
+
+    # ── Absence ───────────────────────────────────────────────────────────────
+
+    def test_no_exposed_entity_type_triples_when_field_absent(self):
+        """When exposedEntityTypes is omitted, no ord:exposedEntityType
+        triple must appear for the resource."""
+        g = self._transform(self._DOC_NO_EXPOSED)
+        api_uri = ord_id_to_uri("test.exposed:apiResource:MinimalAPI:v1")
+        exposed = list(g.objects(api_uri, ORD.exposedEntityType))
+        assert len(exposed) == 0
+
+    # ── Sample fixture integration ────────────────────────────────────────────
+
+    def test_sample_catalogue_api_exposes_catalogue_item(self, transformed_graph):
+        """The sample fixture's CatalogueAPI must expose CatalogueItem
+        (data/samples/sample_ord.json was updated with this entry)."""
+        api_uri = ord_id_to_uri("acme.demo:apiResource:CatalogueAPI:v1")
+        et_uri = ord_id_to_uri("acme.demo:entityType:CatalogueItem:v1")
+        assert (api_uri, ORD.exposedEntityType, et_uri) in transformed_graph
+
+    def test_sample_order_api_exposes_multiple_entity_types(self, transformed_graph):
+        """The sample fixture's OrderAPI exposes both Order and CatalogueItem."""
+        api_uri = ord_id_to_uri("acme.demo:apiResource:OrderAPI:v1")
+        et_order = ord_id_to_uri("acme.demo:entityType:Order:v1")
+        et_item = ord_id_to_uri("acme.demo:entityType:CatalogueItem:v1")
+        assert (api_uri, ORD.exposedEntityType, et_order) in transformed_graph
+        assert (api_uri, ORD.exposedEntityType, et_item) in transformed_graph
+
+    def test_sample_catalogue_event_exposes_catalogue_item(self, transformed_graph):
+        """The sample fixture's CatalogueEvents must expose CatalogueItem."""
+        evt_uri = ord_id_to_uri("acme.demo:eventResource:CatalogueEvents:v1")
+        et_uri = ord_id_to_uri("acme.demo:entityType:CatalogueItem:v1")
+        assert (evt_uri, ORD.exposedEntityType, et_uri) in transformed_graph
