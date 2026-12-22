@@ -477,8 +477,6 @@ class TestExposedEntityTypes:
 
     def test_api_exposed_entity_type_ord_id_set(self):
         """Each exposed entity type node must carry its ``ord:ordId`` literal."""
-        from rdflib import Literal
-
         g = self._transform(self._DOC_API_EXPOSED)
         et_product = ord_id_to_uri("test.exposed:entityType:Product:v1")
         ord_ids = list(g.objects(et_product, ORD.ordId))
